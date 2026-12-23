@@ -27,8 +27,9 @@ from aiohttp import ClientError, ClientSession
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo
 from homeassistant.helpers.update_coordinator import (
     CoordinatorEntity,
@@ -496,6 +497,8 @@ class SplashMeLanCoordinator(DataUpdateCoordinator[SplashMeLanData]):
                 frame = await self.client.async_state()
             previous = data.config
             data = data.with_frame(frame)
+            if data.config is not None and (previous is None or previous.fw_version != data.config.fw_version):
+                self._async_stamp_fw_version(data.config.fw_version)
             if data.config is not None and (
                 len(data.aux_names) != len(data.config.aux_type)
                 or (previous is not None and previous.aux_type != data.config.aux_type)
@@ -526,6 +529,18 @@ class SplashMeLanCoordinator(DataUpdateCoordinator[SplashMeLanData]):
             self._fast_poll_until = 0.0
             self.update_interval = timedelta(seconds=LAN_SCAN_INTERVAL_SECONDS)
         return data
+
+    @callback
+    def _async_stamp_fw_version(self, fw_version: str) -> None:
+        """Keep the device's sw_version current after a controller update.
+
+        Entities stamp it only when they are built, so without this an OTA
+        update showed the old version until a reload (#20).
+        """
+        registry = dr.async_get(self.hass)
+        device = registry.async_get_device(identifiers={(DOMAIN, lan_device_identifier(self.entry))})
+        if device is not None and device.sw_version != fw_version:
+            registry.async_update_device(device.id, sw_version=fw_version)
 
     async def _async_rediscover(self) -> bool:
         """Resolve splashme-<mac>.local and move to the new IP if it answers.

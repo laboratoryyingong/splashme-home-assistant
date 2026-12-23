@@ -380,7 +380,10 @@ LAN_SENSORS: tuple[tuple[str, str, str | None, SensorDeviceClass | None, str | N
     ("pump_power", "Pump Power", "W", SensorDeviceClass.POWER, "mdi:flash", lambda d: d.telemetry.pump_power if d.telemetry else None),
     ("pump_cooldown_left", "Heater Cooldown Remaining", UnitOfTime.SECONDS, SensorDeviceClass.DURATION, "mdi:fan-clock",
      lambda d: d.telemetry.pump_cooldown_remain if d.telemetry else None),
-    ("pump_prime_left", "Priming Remaining", UnitOfTime.SECONDS, SensorDeviceClass.DURATION, "mdi:timer-sand",
+    # The controller's prime window: time left to reach prime pressure before the
+    # dry-run protection stops the pump. It counts down from the configured prime
+    # time and drops to 0 as soon as flow is confirmed (#20).
+    ("pump_prime_left", "Prime Timeout Remaining", UnitOfTime.SECONDS, SensorDeviceClass.DURATION, "mdi:timer-sand",
      lambda d: d.telemetry.pump_prime_remain if d.telemetry else None),
     # Drum volumes travel in mL (mobile app convention); show litres.
     # Unknown until a drum volume is set in the app: a bare 0 would trip "drum empty" automations.

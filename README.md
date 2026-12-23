@@ -42,10 +42,14 @@ home.
 
 - **Water chemistry**: pH, ORP, water and ambient temperature, pressure,
   doses today, drum volumes and chemical remaining, desired pH / ORP setpoints.
-- **Pump**: on/off, speed, mode, start-up status (starting, priming with a
-  countdown), flow rate, brand, and a **Pump Run Timer** setting: with it set,
-  a manual start (from the app, Home Assistant or a button) runs for that long
-  and then hands the pump back to its schedule.
+- **Pump**: on/off, speed, mode, start-up status (starting, priming), flow
+  rate, brand, and a **Pump Run Timer** setting: with it set, a manual start
+  (from the app, Home Assistant or a button) runs for that long and then hands
+  the pump back to its schedule. **Prime Timeout Remaining** is the time the
+  pump still has to build prime pressure before the dry-run protection stops
+  it (it counts down from the controller's prime time, 4 minutes by default,
+  and drops to 0 the moment flow is confirmed), not the length of the priming
+  itself, which usually takes well under a minute.
 - **Held readings**: pH, ORP and water temperature are only valid with flow,
   so they keep the last good value while the pump is off; each carries a
   `last_reading` attribute with the time it was taken.
@@ -181,11 +185,14 @@ integration again. To rescue the current attempt instead, edit the address
 in the browser bar: replace the host with your Home Assistant address and
 keep everything after `/auth/external/callback` unchanged.
 
-**Every card on the Pool dashboard says "Configuration error" right after
-installing or upgrading.**
+**Every card on the Pool dashboard says "Custom element doesn't exist:
+splashme-…-card" (or "Configuration error") right after installing or
+upgrading.**
 The dashboard uses the integration's own cards, and a browser page or app that
 was already open does not have them yet. Reload the page (or close and reopen
-the Home Assistant app) and the dashboard loads normally.
+the Home Assistant app) and the dashboard loads normally. The cards are
+loaded with the page rather than listed under Settings → Dashboards →
+Resources, so their absence there is expected.
 
 **The scan finds 0 of N paired devices.**
 The controller must be powered on, on the same network as Home Assistant,

@@ -48,7 +48,7 @@
       "not_paired": "This device is not paired with your SplashMe account, so it cannot be added."
     },
     "create_entry": {
-      "default": "Signed in. Devices found on this network have been added."
+      "default": "Signed in. Devices found on this network have been added. Reload this page (or close and reopen the Home Assistant app) so the Pool dashboard cards can load."
     },
     "progress": {
       "scan_lan": "Scanning the local network for {paired_count} paired device(s). This takes a few seconds…"
